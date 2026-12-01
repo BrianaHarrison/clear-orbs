@@ -1,3 +1,4 @@
+
 #define _POSIX_C_SOURCE 200809L
 
 #include <stdio.h>
@@ -5,38 +6,60 @@
 #include <string.h>
 #include <sys/types.h>
 
+
 size_t remove_orb_groups(char *orbs, size_t length) {
-    int removed = 1;
+    char *stack = malloc(length + 1);
+    size_t *counts = malloc((length + 1) * sizeof(size_t));
 
-    // Repeat removal until no more matching groups exist.
-    while (removed) {
-        removed = 0;
-        size_t read = 0;
-        size_t write = 0;
-
-        while (read < length) {
-            size_t start = read;
-
-            while (read < length && orbs[read] == orbs[start]) {
-                read++;
-            }
-
-            size_t group_size = read - start;
-
-            // Remove groups containing three or more matching orbs.
-            if (group_size >= 3) {
-                removed = 1;
-            } else {
-                memmove(orbs + write, orbs + start, group_size);
-                write += group_size;
-            }
-        }
-
-        length = write;
-        orbs[length] = '\0';
+    if (stack == NULL || counts == NULL) {
+        free(stack);
+        free(counts);
+        return length;
     }
 
-    return length;
+    size_t top = 0;
+    size_t i = 0;
+
+    while (i < length) {
+        size_t start = i;
+
+        while (i < length && orbs[i] == orbs[start]) {
+            i++;
+        }
+
+        size_t group_size = i - start;
+
+        if (group_size >= 3) {
+            continue;
+        }
+
+        if (top > 0 && stack[top - 1] == orbs[start]) {
+            counts[top - 1] += group_size;
+
+            if (counts[top - 1] >= 3) {
+                top--;
+            }
+        } else {
+            stack[top] = orbs[start];
+            counts[top] = group_size;
+            top++;
+        }
+    }
+
+    size_t result_length = 0;
+
+    for (size_t j = 0; j < top; j++) {
+        for (size_t k = 0; k < counts[j]; k++) {
+            orbs[result_length++] = stack[j];
+        }
+    }
+
+    orbs[result_length] = '\0';
+
+    free(stack);
+    free(counts);
+
+    return result_length;
 }
 
 int read_and_process_input_set(void) {
@@ -74,11 +97,12 @@ int read_and_process_input_set(void) {
     char color;
 
     if (sscanf(instruction, "%d %c", &position, &color) != 2 ||
-    	position < 0 || (size_t)position > length) {
-    	free(initial);
-    	free(instruction);
-    	return 0;
+        position < 0 || (size_t)position > length) {
+        free(initial);
+        free(instruction);
+        return 0;
     }
+
     char *orbs = malloc(length + 2);
 
     if (orbs == NULL) {
@@ -87,7 +111,6 @@ int read_and_process_input_set(void) {
         return 0;
     }
 
-    // Insert the new orb at the specified position.
     memcpy(orbs, initial, position);
     orbs[position] = color;
     memcpy(orbs + position + 1, initial + position, length - position);
@@ -99,7 +122,6 @@ int read_and_process_input_set(void) {
 
     printf("%zu\n", length);
 
-    // Free dynamically allocated memory.
     free(orbs);
     free(initial);
     free(instruction);
