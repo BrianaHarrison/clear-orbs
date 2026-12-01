@@ -73,8 +73,12 @@ int read_and_process_input_set(void) {
     int position;
     char color;
 
-    sscanf(instruction, "%d %c", &position, &color);
-
+    if (sscanf(instruction, "%d %c", &position, &color) != 2 ||
+    	position < 0 || (size_t)position > length) {
+    	free(initial);
+    	free(instruction);
+    	return 0;
+    }
     char *orbs = malloc(length + 2);
 
     if (orbs == NULL) {
