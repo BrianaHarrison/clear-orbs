@@ -49,7 +49,7 @@ int read_and_process_input_set(void) {
         free(instruction);
         return 0;
     }
-
+// Insert the new orb at the specified position.
     memcpy(orbs, initial, position);
     orbs[position] = color;
     memcpy(orbs + position + 1, initial + position, length - position);
@@ -58,7 +58,7 @@ int read_and_process_input_set(void) {
     orbs[length] = '\0';
 
     int removed = 1;
-
+// Repeat removal until no more matching groups exist.
     while (removed) {
         removed = 0;
         size_t read = 0;
@@ -72,7 +72,7 @@ int read_and_process_input_set(void) {
             }
 
             size_t group_size = read - start;
-
+// Remove groups containing three or more matching orbs.
             if (group_size >= 3) {
                 removed = 1;
             } else {
@@ -86,7 +86,7 @@ int read_and_process_input_set(void) {
     }
 
     printf("%zu\n", length);
-
+// Free dynamically allocated memory.
     free(orbs);
     free(initial);
     free(instruction);
